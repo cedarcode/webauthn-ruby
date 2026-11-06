@@ -171,6 +171,44 @@ RSpec.describe "RelyingParty" do
     end
   end
 
+  describe '#allowed_origins=' do
+    let(:rp) { WebAuthn::RelyingParty.new(allowed_origins: allowed_origins) }
+
+    context 'when given a String' do
+      let(:allowed_origins) { "https://login.example.test" }
+
+      it 'wraps it in an Array' do
+        expect(rp.allowed_origins).to eq(["https://login.example.test"])
+      end
+    end
+
+    context 'when given an Array' do
+      let(:allowed_origins) { ["https://login.example.test"] }
+
+      it 'keeps it as is' do
+        expect(rp.allowed_origins).to equal(allowed_origins)
+      end
+    end
+
+    context 'when given nil' do
+      let(:allowed_origins) { nil }
+
+      it 'keeps it as nil' do
+        expect(rp.allowed_origins).to be_nil
+      end
+    end
+
+    context 'when set through the global configuration' do
+      let(:allowed_origins) { "https://login.example.test" }
+
+      before { WebAuthn.configuration.allowed_origins = allowed_origins }
+
+      it 'wraps it in an Array' do
+        expect(WebAuthn.configuration.allowed_origins).to eq(["https://login.example.test"])
+      end
+    end
+  end
+
   context "without having any global configuration" do
     let(:consumer_rp) do
       WebAuthn::RelyingParty.new(
