@@ -57,6 +57,13 @@ module WebAuthn
                 :attestation_root_certificates_finders
 
     def allowed_origins=(origins)
+      if origins && !origins.is_a?(Array)
+        warn(
+          "DEPRECATION WARNING: Passing a #{origins.class} to `allowed_origins` is deprecated " \
+          "and will raise an error in a future version. Please use an Array instead."
+        )
+      end
+
       @allowed_origins = origins.is_a?(String) ? [origins] : origins
     end
 
