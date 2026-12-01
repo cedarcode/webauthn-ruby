@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## [v3.4.5] - 2026-12-01
+
+### Deprecated
+
+- Passing a value other than an Array to `allowed_origins` now prints a deprecation warning. A future major version will raise an error instead. [GHSA-97v8-p42x-qfhv](https://github.com/cedarcode/webauthn-ruby/security/advisories/GHSA-97v8-p42x-qfhv) [@santiagorodriguez96]
+
+### Fixed
+
+- Match origins exactly when `allowed_origins` is set to a String. Before, origin verification accepted any origin that was a substring of the configured String. [GHSA-97v8-p42x-qfhv](https://github.com/cedarcode/webauthn-ruby/security/advisories/GHSA-97v8-p42x-qfhv) [@santiagorodriguez96]
+
 ## [v3.4.4] - 2026-11-10
 
 ### Changed
@@ -442,6 +452,7 @@ Note: Both additions should help making it compatible with Chrome for Android 70
   - `WebAuthn::AuthenticatorAttestationResponse.valid?` can be used to validate fido-u2f attestations returned by the browser
 - Works with ruby 2.5
 
+[v3.4.5]: https://github.com/cedarcode/webauthn-ruby/compare/v3.4.4...v3.4.5/
 [v3.4.4]: https://github.com/cedarcode/webauthn-ruby/compare/v3.4.3...v3.4.4/
 [v3.4.2]: https://github.com/cedarcode/webauthn-ruby/compare/v3.4.1...v3.4.2/
 [v3.4.1]: https://github.com/cedarcode/webauthn-ruby/compare/v3.4.0...v3.4.1/
