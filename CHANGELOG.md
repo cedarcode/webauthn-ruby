@@ -1,6 +1,16 @@
 # Changelog
 
-## [Unreleased](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.1...master/)
+## [Unreleased](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.2...master/)
+
+## [v3.5.2](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.1...v3.5.2/) - 2026-12-01
+
+### Deprecated
+
+- Passing a value other than an Array to `allowed_origins` or `allowed_top_origins` now prints a deprecation warning. A future major version will raise an error instead. [GHSA-97v8-p42x-qfhv](https://github.com/cedarcode/webauthn-ruby/security/advisories/GHSA-97v8-p42x-qfhv) [@santiagorodriguez96]
+
+### Fixed
+
+- Match origins exactly when `allowed_origins` or `allowed_top_origins` is set to a String. Before, origin verification accepted any origin that was a substring of the configured String. [GHSA-97v8-p42x-qfhv](https://github.com/cedarcode/webauthn-ruby/security/advisories/GHSA-97v8-p42x-qfhv) [@santiagorodriguez96]
 
 ## [v3.5.1](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.0...v3.5.1/) - 2026-11-10
 

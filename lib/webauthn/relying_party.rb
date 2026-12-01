@@ -33,8 +33,8 @@ module WebAuthn
     )
       @algorithms = algorithms
       @encoding = encoding
-      @allowed_origins = allowed_origins
-      @allowed_top_origins = allowed_top_origins
+      self.allowed_origins = allowed_origins
+      self.allowed_top_origins = allowed_top_origins
       @id = id
       @name = name
       @verify_attestation_statement = verify_attestation_statement
@@ -49,8 +49,6 @@ module WebAuthn
 
     attr_accessor :algorithms,
                   :encoding,
-                  :allowed_origins,
-                  :allowed_top_origins,
                   :id,
                   :name,
                   :verify_attestation_statement,
@@ -60,7 +58,31 @@ module WebAuthn
                   :acceptable_attestation_types,
                   :legacy_u2f_appid
 
-    attr_reader :attestation_root_certificates_finders
+    attr_reader :allowed_origins,
+                :allowed_top_origins,
+                :attestation_root_certificates_finders
+
+    def allowed_origins=(origins)
+      if origins && !origins.is_a?(Array)
+        warn(
+          "DEPRECATION WARNING: Passing a #{origins.class} to `allowed_origins` is deprecated " \
+          "and will raise an error in a future version. Please use an Array instead."
+        )
+      end
+
+      @allowed_origins = origins.is_a?(String) ? [origins] : origins
+    end
+
+    def allowed_top_origins=(origins)
+      if origins && !origins.is_a?(Array)
+        warn(
+          "DEPRECATION WARNING: Passing a #{origins.class} to `allowed_top_origins` is deprecated " \
+          "and will raise an error in a future version. Please use an Array instead."
+        )
+      end
+
+      @allowed_top_origins = origins.is_a?(String) ? [origins] : origins
+    end
 
     # This is the user-data encoder.
     # Used to decode user input and to encode data provided to the user.
