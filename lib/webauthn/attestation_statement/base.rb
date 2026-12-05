@@ -64,7 +64,12 @@ module WebAuthn
       end
 
       def matching_public_key?(authenticator_data)
-        attestation_certificate.public_key.to_der == authenticator_data.credential.public_key_object.to_der
+        der(attestation_certificate.public_key) == der(authenticator_data.credential.public_key_object)
+      end
+
+      # OpenSSL::PKey::PKey objects that aren't EC or RSA, like ML-DSA keys, only have #public_to_der
+      def der(pkey)
+        pkey.respond_to?(:to_der) ? pkey.to_der : pkey.public_to_der
       end
 
       def certificates

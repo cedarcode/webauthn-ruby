@@ -141,8 +141,12 @@ module WebAuthn
           key = COSE::Key::EC2.from_pkey(credential[:public_key])
           key.alg = alg[key.crv]
         when OpenSSL::PKey::PKey
-          key = COSE::Key::OKP.from_pkey(credential[:public_key])
-          key.alg = -8
+          if defined?(COSE::Key::AKP) && COSE::Key::AKP.alg_from_pkey(credential[:public_key])
+            key = COSE::Key::AKP.from_pkey(credential[:public_key])
+          else
+            key = COSE::Key::OKP.from_pkey(credential[:public_key])
+            key.alg = -8
+          end
         end
 
         key.serialize
