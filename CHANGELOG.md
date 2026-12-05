@@ -2,6 +2,14 @@
 
 ## [Unreleased](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.2...master/)
 
+### Added
+
+- Support for the ML-DSA-44, ML-DSA-65 and ML-DSA-87 signature algorithms (including in `android-key` attestation) when `ML-DSA-*` is added to `config.algorithms`. It needs a `cose` release with ML-DSA support and OpenSSL 3.5 or later. They are not enabled by default.
+
+### Fixed
+
+- `android-key` and `apple` attestation no longer raise `NoMethodError` when the credential key is not an EC or RSA key.
+
 ## [v3.5.2](https://github.com/cedarcode/webauthn-ruby/compare/v3.5.1...v3.5.2/) - 2026-12-01
 
 ### Deprecated

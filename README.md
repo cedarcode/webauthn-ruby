@@ -158,6 +158,7 @@ WebAuthn.configure do |config|
   # Default: ["ES256", "PS256", "RS256"]
   #
   # config.algorithms << "ES384"
+  # config.algorithms << "ML-DSA-65" # post-quantum, needs OpenSSL 3.5+
 end
 ```
 

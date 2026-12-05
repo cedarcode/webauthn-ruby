@@ -96,6 +96,46 @@ RSpec.describe "AndroidKey attestation" do
       end
     end
 
+    context "when ML-DSA algorithm" do
+      let(:algorithm) { -49 }
+      let(:credential_key) do
+        OpenSSL::PKey.generate_key("ML-DSA-65")
+      rescue OpenSSL::PKey::PKeyError, ArgumentError, NoMethodError
+        skip "ML-DSA is not supported by this OpenSSL"
+      end
+
+      let(:authenticator_data_bytes) do
+        skip "ML-DSA is not supported by this cose version" unless defined?(COSE::Key::AKP)
+
+        WebAuthn::FakeAuthenticator::AuthenticatorData.new(
+          rp_id_hash: OpenSSL::Digest.digest("SHA256", "RP"),
+          credential: { id: "0".b * 16, public_key: credential_key },
+        ).serialize
+      end
+
+      let(:signature) { credential_key.sign(nil, to_be_signed) }
+
+      before do
+        WebAuthn.configuration.algorithms << "ML-DSA-65"
+      end
+
+      after do
+        WebAuthn.configuration.algorithms.delete("ML-DSA-65")
+      end
+
+      it "works" do
+        expect(statement.valid?(authenticator_data, client_data_hash)).to be_truthy
+      end
+
+      context "because it was signed with a different key" do
+        let(:signature) { OpenSSL::PKey.generate_key("ML-DSA-65").sign(nil, to_be_signed) }
+
+        it "fails" do
+          expect(statement.valid?(authenticator_data, client_data_hash)).to be_falsy
+        end
+      end
+    end
+
     context "when signature is invalid" do
       context "because is signed with a different alg" do
         let(:algorithm) { -36 }
