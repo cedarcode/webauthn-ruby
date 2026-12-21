@@ -34,7 +34,7 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 2.5"
 
   spec.add_dependency "android_key_attestation", "~> 0.3.0"
-  spec.add_dependency "bindata", "~> 2.4"
+  spec.add_dependency "bindata", ">= 2.4", "< 4"
   spec.add_dependency "cbor", "~> 0.6.2.2"
   spec.add_dependency "cose", "~> 1.4"
   spec.add_dependency "openssl", ">= 2.2"
