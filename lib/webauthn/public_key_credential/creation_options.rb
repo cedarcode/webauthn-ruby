@@ -8,15 +8,21 @@ require "webauthn/public_key_credential/user_entity"
 module WebAuthn
   class PublicKeyCredential
     class CreationOptions < Options
+      RESIDENT_KEY_KEYS = [:resident_key, :residentKey, "resident_key", "residentKey"].freeze
+      REQUIRE_RESIDENT_KEY_KEYS = [
+        :require_resident_key, :requireResidentKey, "require_resident_key", "requireResidentKey"
+      ].freeze
+      private_constant :RESIDENT_KEY_KEYS, :REQUIRE_RESIDENT_KEY_KEYS
+
       attr_accessor(
         :attestation,
         :attestation_formats,
-        :authenticator_selection,
         :exclude,
         :algs,
         :rp,
         :user
       )
+      attr_writer :authenticator_selection
 
       def initialize(
         attestation: nil,
@@ -67,6 +73,16 @@ module WebAuthn
         @pub_key_cred_params || pub_key_cred_params_from_algs
       end
 
+      def authenticator_selection
+        selection = @authenticator_selection
+
+        if selection.is_a?(Hash) && resident_key_required?(selection) && !require_resident_key_given?(selection)
+          selection.merge(require_resident_key: true)
+        else
+          selection
+        end
+      end
+
       private
 
       def attributes
@@ -74,6 +90,14 @@ module WebAuthn
           [:rp, :user, :pub_key_cred_params, :attestation, :attestation_formats, :authenticator_selection,
            :exclude_credentials]
         )
+      end
+
+      def resident_key_required?(selection)
+        RESIDENT_KEY_KEYS.any? { |key| selection[key].to_s == "required" }
+      end
+
+      def require_resident_key_given?(selection)
+        REQUIRE_RESIDENT_KEY_KEYS.any? { |key| selection.key?(key) }
       end
 
       def exclude_credentials_from_exclude
