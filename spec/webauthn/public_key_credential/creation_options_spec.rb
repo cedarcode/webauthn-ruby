@@ -125,13 +125,59 @@ RSpec.describe WebAuthn::PublicKeyCredential::CreationOptions do
     expect(hash[:timeout]).to eq(10_000)
     expect(hash[:excludeCredentials]).to eq([{ type: "public-key", id: "credential-id", transports: ["usb", "nfc"] }])
     expect(hash[:authenticatorSelection]).to eq(
-      authenticatorAttachment: "cross-platform", residentKey: "required", userVerification: "required"
+      authenticatorAttachment: "cross-platform",
+      residentKey: "required",
+      userVerification: "required",
+      requireResidentKey: true
     )
     expect(hash[:attestation]).to eq("direct")
     expect(hash[:attestationFormats]).to eq(["packed", "tpm"])
     expect(hash[:hints]).to eq(["security-key", "hybrid"])
     expect(hash[:extensions]).to eq(whatever: "whatever")
     expect(hash[:challenge]).to be_truthy
+  end
+
+  context "authenticator selection" do
+    def creation_options(authenticator_selection)
+      WebAuthn::PublicKeyCredential::CreationOptions.new(
+        user: { id: "user-id", name: "user-name" },
+        authenticator_selection: authenticator_selection
+      )
+    end
+
+    it "adds requireResidentKey when residentKey is required" do
+      hash = creation_options(resident_key: "required").as_json
+
+      expect(hash[:authenticatorSelection]).to eq(residentKey: "required", requireResidentKey: true)
+    end
+
+    it "adds requireResidentKey when residentKey is given as a camelCase string key" do
+      hash = creation_options("residentKey" => "required").as_json
+
+      expect(hash[:authenticatorSelection]).to eq(residentKey: "required", requireResidentKey: true)
+    end
+
+    it "keeps an explicit requireResidentKey value" do
+      hash = creation_options(resident_key: "required", require_resident_key: false).as_json
+
+      expect(hash[:authenticatorSelection]).to eq(residentKey: "required", requireResidentKey: false)
+    end
+
+    it "does not add requireResidentKey when residentKey is preferred or discouraged" do
+      ["preferred", "discouraged"].each do |value|
+        hash = creation_options(resident_key: value).as_json
+
+        expect(hash[:authenticatorSelection]).to eq(residentKey: value)
+      end
+    end
+
+    it "does not mutate the given authenticator selection" do
+      selection = { resident_key: "required" }
+
+      creation_options(selection).as_json
+
+      expect(selection).to eq(resident_key: "required")
+    end
   end
 
   it "has minimum required" do
