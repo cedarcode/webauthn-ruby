@@ -27,7 +27,8 @@ module WebAuthn
       case object
       when Hash
         object.each_with_object({}) do |(key, value), result|
-          result[camelize(key)] = deep_camelize_keys(value)
+          name = camelize(key)
+          result[name] = name == :evalByCredential ? value : deep_camelize_keys(value)
         end
       when Array
         object.map { |element| deep_camelize_keys(element) }
