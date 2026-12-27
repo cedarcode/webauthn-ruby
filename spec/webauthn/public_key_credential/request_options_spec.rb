@@ -91,6 +91,16 @@ RSpec.describe WebAuthn::PublicKeyCredential::RequestOptions do
     expect(options.as_json[:allowCredentials]).to eq([{ type: "public-key", id: "id" }])
   end
 
+  it "keeps the credential ids of the prf extension as they are" do
+    inputs = { "q1_Zx-8aBcD_efG" => { first: "c2FsdA" } }
+    options = WebAuthn::PublicKeyCredential::RequestOptions.new(
+      allow: inputs.keys,
+      extensions: { prf: { eval_by_credential: inputs } }
+    )
+
+    expect(options.as_json[:extensions]).to eq(prf: { evalByCredential: inputs })
+  end
+
   context "when legacy_u2f_appid" do
     context "is set in the configuration" do
       before do
