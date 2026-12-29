@@ -32,7 +32,7 @@ module WebAuthn
 
     def self.deserialize(data)
       read(data)
-    rescue EOFError
+    rescue IOError
       raise AuthenticatorDataFormatError
     end
 
@@ -42,7 +42,7 @@ module WebAuthn
 
     def valid?
       (!attested_credential_data_included? || attested_credential_data.valid?) &&
-        (!extension_data_included? || extension_data) &&
+        (!extension_data_included? || valid_extension_data?) &&
         valid_length?
     end
 
@@ -100,6 +100,13 @@ module WebAuthn
     end
 
     private
+
+    def valid_extension_data?
+      !!extension_data
+    rescue StandardError
+      # The extension data comes from the client, so CBOR can fail to decode it in many different ways
+      false
+    end
 
     def valid_length?
       data_length == base_length + attested_credential_data_length + extension_data_length

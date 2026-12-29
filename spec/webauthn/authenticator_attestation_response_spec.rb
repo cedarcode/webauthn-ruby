@@ -1120,4 +1120,42 @@ RSpec.describe WebAuthn::AuthenticatorAttestationResponse do
       it_behaves_like "a valid attestation response"
     end
   end
+
+  describe "malformed attested credential data" do
+    let(:client) { WebAuthn::FakeClient.new(origin, encoding: false) }
+    let(:challenge) { fake_challenge }
+    let(:response) { client.create(challenge: challenge)["response"] }
+
+    let(:attestation_response) do
+      attestation_object = CBOR.decode(response["attestationObject"])
+      authenticator_data = WebAuthn::AuthenticatorData.deserialize(attestation_object["authData"])
+      old_public_key = authenticator_data.credential.public_key
+      attestation_object["authData"] = attestation_object["authData"].delete_suffix(old_public_key) + public_key
+
+      WebAuthn::AuthenticatorAttestationResponse.new(
+        attestation_object: CBOR.encode(attestation_object),
+        client_data_json: response["clientDataJSON"]
+      )
+    end
+
+    before { WebAuthn.configuration.allowed_origins = [origin] }
+
+    context "when the public key can't be decoded" do
+      let(:public_key) { CBOR.encode(1 => 99, 3 => -7) }
+
+      it "fails" do
+        expect { attestation_response.verify(challenge) }
+          .to raise_error(WebAuthn::AuthenticatorDataVerificationError)
+      end
+    end
+
+    context "when the public key algorithm is unknown" do
+      let(:public_key) { fake_cose_credential_key(algorithm: -65_000) }
+
+      it "fails" do
+        expect { attestation_response.verify(challenge) }
+          .to raise_error(WebAuthn::AttestedCredentialVerificationError)
+      end
+    end
+  end
 end

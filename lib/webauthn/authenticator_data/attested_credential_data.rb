@@ -31,7 +31,7 @@ module WebAuthn
 
       def self.deserialize(data)
         read(data)
-      rescue EOFError
+      rescue IOError
         raise AttestedCredentialDataFormatError
       end
 
@@ -59,11 +59,14 @@ module WebAuthn
       private
 
       def algorithm
-        COSE::Algorithm.find(cose_key.alg).name
+        COSE::Algorithm.find(cose_key.alg)&.name
       end
 
       def valid_credential_public_key?
         !!cose_key.alg
+      rescue StandardError
+        # The key comes from the client, so CBOR and COSE can fail to decode it in many different ways
+        false
       end
 
       def cose_key
