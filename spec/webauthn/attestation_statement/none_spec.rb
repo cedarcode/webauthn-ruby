@@ -38,4 +38,10 @@ RSpec.describe "none attestation" do
       expect(WebAuthn::AttestationStatement::None.new({}).valid?(authenticator_data, nil)).to be_falsy
     end
   end
+
+  describe "#attestation_certificate_key_id" do
+    it "returns nil" do
+      expect(WebAuthn::AttestationStatement::None.new({}).attestation_certificate_key_id).to be_nil
+    end
+  end
 end
