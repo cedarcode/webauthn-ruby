@@ -41,6 +41,30 @@ RSpec.describe WebAuthn::AuthenticatorData do
 
       expect(authenticator_data.valid?).to be_falsy
     end
+
+    ["", CBOR.encode("k" => "v")[0..-2], CBOR.encode("k" => "v") + "x"].each do |extension_data|
+      it "returns false if extension data is #{extension_data.inspect}" do
+        flags = [0b10000001].pack("C")
+        data = rp_id_hash + flags + [sign_count].pack("N") + extension_data
+
+        authenticator_data = WebAuthn::AuthenticatorData.deserialize(data)
+
+        expect(authenticator_data.valid?).to be_falsy
+      end
+    end
+  end
+
+  describe ".deserialize" do
+    it "fails if data is truncated" do
+      expect { described_class.deserialize(serialized_authenticator_data[0..20]) }
+        .to raise_error(WebAuthn::AuthenticatorDataFormatError)
+    end
+
+    it "fails if the credential ID is truncated" do
+      authenticator_data = described_class.deserialize(serialized_authenticator_data[0..60])
+
+      expect { authenticator_data.valid? }.to raise_error(WebAuthn::AuthenticatorDataFormatError)
+    end
   end
 
   describe "#rp_id_hash" do

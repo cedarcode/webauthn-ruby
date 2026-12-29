@@ -22,8 +22,26 @@ RSpec.describe WebAuthn::AuthenticatorData::AttestedCredentialData do
       attested_credential_data =
         WebAuthn::AuthenticatorData::AttestedCredentialData.deserialize(raw_data)
 
-      expect { attested_credential_data.valid? }.to raise_error(COSE::UnknownKeyType)
-      expect { attested_credential_data.credential }.to raise_error(COSE::UnknownKeyType)
+      expect(attested_credential_data.valid?).to be_falsy
+      expect(attested_credential_data.credential).to eq(nil)
+    end
+
+    {
+      "is empty" => "",
+      "is truncated" => CBOR.encode(1 => 2, 3 => -7)[0..-2],
+      "is not a map" => CBOR.encode(nil),
+      "has an unknown key type" => CBOR.encode(1 => 99, 3 => -7),
+      "misses the curve" => CBOR.encode(1 => 2, 3 => -7, -2 => "x", -3 => "y")
+    }.each do |description, public_key|
+      it "returns false if public key #{description}" do
+        raw_data = raw_attested_credential_data(public_key: public_key)
+
+        attested_credential_data =
+          WebAuthn::AuthenticatorData::AttestedCredentialData.deserialize(raw_data)
+
+        expect(attested_credential_data.valid?).to be_falsy
+        expect(attested_credential_data.credential).to eq(nil)
+      end
     end
 
     it "returns false if public key doesn't contain the alg parameter" do
