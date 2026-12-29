@@ -51,9 +51,14 @@ module WebAuthn
     end
 
     def verify(signature, verification_data)
-      cose_algorithm.verify(pkey, signature, verification_data)
-    rescue COSE::Error
-      false
+      key = pkey
+
+      begin
+        cose_algorithm.verify(key, signature, verification_data)
+      rescue COSE::Error, OpenSSL::PKey::PKeyError
+        # OpenSSL raises, instead of returning false, when it can't parse the signature
+        false
+      end
     end
 
     private

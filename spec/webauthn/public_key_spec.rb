@@ -162,6 +162,14 @@ RSpec.describe "PublicKey" do
         end
       end
 
+      context "when the signature is malformed" do
+        let(:signature) { "corrupted signature".b }
+
+        it "fails" do
+          expect(webauthn_public_key.verify(signature, to_be_signed)).to be_falsy
+        end
+      end
+
       context "when public key algorithm is not in COSE" do
         let(:cose_key) do
           cose_key = COSE::Key::EC2.from_pkey(key.public_key)
