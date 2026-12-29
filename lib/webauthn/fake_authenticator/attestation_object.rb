@@ -71,7 +71,7 @@ module WebAuthn
               user_verified: user_verified,
               backup_eligibility: backup_eligibility,
               backup_state: backup_state,
-              sign_count: 0,
+              sign_count: sign_count,
               extensions: extensions
             )
           end
