@@ -117,6 +117,12 @@ RSpec.describe WebAuthn::AuthenticatorAssertionResponse do
     it_behaves_like "a valid assertion response"
   end
 
+  context "if signature is malformed" do
+    before { assertion["response"]["signature"] = "corrupted signature".b }
+
+    it_behaves_like "an invalid assertion response that raises", WebAuthn::SignatureVerificationError
+  end
+
   context "if signature was signed with a different key" do
     let(:public_key) do
       _different_id, different_public_key = create_credential(client: client)

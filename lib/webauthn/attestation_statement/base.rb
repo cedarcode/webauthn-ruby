@@ -157,7 +157,8 @@ module WebAuthn
           signature,
           verification_data(authenticator_data, client_data_hash)
         )
-      rescue COSE::Error
+      rescue COSE::Error, OpenSSL::PKey::PKeyError
+        # OpenSSL raises, instead of returning false, when it can't parse the signature
         false
       end
 

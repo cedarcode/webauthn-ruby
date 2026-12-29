@@ -1108,7 +1108,8 @@ RSpec.describe WebAuthn::AuthenticatorAttestationResponse do
       end
 
       it "raises error" do
-        expect { attestation_response.verify(original_challenge) }.to raise_error(OpenSSL::PKey::PKeyError)
+        expect { attestation_response.verify(original_challenge) }
+          .to raise_error(WebAuthn::AttestationStatementVerificationError)
       end
     end
 
